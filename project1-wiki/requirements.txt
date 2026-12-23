@@ -1,0 +1,6 @@
+# Wiki -- CS50W Project 1 -- runtime dependencies
+# Versions pinned to the ones this project was developed and tested against.
+Django==6.1.4
+markdown2==2.5.6
+# tzdata is required on Windows, where the system zoneinfo database is absent.
+tzdata==2026.6

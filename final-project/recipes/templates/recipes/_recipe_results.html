@@ -1,0 +1,36 @@
+<div class="search-bar">
+  <div class="grow">
+    <label for="recipe-search" class="visually-hidden">Search recipes</label>
+    <input id="recipe-search" type="search" autocomplete="off"
+           placeholder="Search by title, tag or ingredient…"
+           value="{{ query }}"
+           data-search-input>
+  </div>
+  <button class="filter-chip" type="button" data-favourites-filter
+          aria-pressed="false">★ Favourites</button>
+</div>
+
+<p id="search-status" role="status" aria-live="polite" class="small muted">
+  Showing all recipes.
+</p>
+
+<div class="recipe-grid" id="recipe-results" data-results>
+  {% for recipe in page %}
+    {% include 'recipes/_recipe_card.html' with recipe=recipe %}
+  {% empty %}
+    <div class="empty-state" style="grid-column: 1 / -1;">
+      <span class="big" aria-hidden="true">📖</span>
+      <p>No recipes yet. <a href="{% url 'recipes:recipe_create' %}">Add your first one</a>.</p>
+    </div>
+  {% endfor %}
+</div>
+
+<nav class="pagination" id="recipe-pagination" data-pagination
+     aria-label="Recipe pages"
+     {% if not page.has_other_pages %}hidden{% endif %}>
+  <button class="btn btn-sm" type="button" data-page-prev
+          {% if not page.has_previous %}disabled{% endif %}>← Previous</button>
+  <span class="small muted" data-page-label>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  <button class="btn btn-sm" type="button" data-page-next
+          {% if not page.has_next %}disabled{% endif %}>Next →</button>
+</nav>

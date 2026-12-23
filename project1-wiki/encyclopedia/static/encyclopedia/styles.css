@@ -1,0 +1,419 @@
+/* Wiki -- CS50W Project 1
+   A calm, Wikipedia-ish reading layout: fixed sidebar, generous prose column. */
+
+:root {
+    --ink: #1b1f24;
+    --ink-soft: #5a6672;
+    --line: #dfe3e8;
+    --paper: #ffffff;
+    --paper-soft: #f6f7f9;
+    --sidebar: #20272e;
+    --sidebar-ink: #e7ebef;
+    --sidebar-soft: #9aa7b3;
+    --accent: #2f6fd0;
+    --accent-dark: #24559f;
+    --danger-bg: #fdecec;
+    --danger-ink: #9d1f1f;
+    --ok-bg: #eaf7ee;
+    --ok-ink: #1d6b39;
+    --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: var(--paper-soft);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+    align-items: stretch;
+}
+
+/* ---------------------------------------------------------------- sidebar */
+
+.sidebar {
+    flex: 0 0 280px;
+    background: var(--sidebar);
+    color: var(--sidebar-ink);
+    padding: 1.5rem 1.25rem 2rem;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: #fff;
+    margin-bottom: 1.6rem;
+}
+.brand:hover { text-decoration: none; }
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 10px;
+    background: var(--accent);
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.brand-text {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.15;
+}
+.brand-text small {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: var(--sidebar-soft);
+    letter-spacing: 0.02em;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.nav a {
+    color: var(--sidebar-ink);
+    padding: 0.4rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+.nav a:hover {
+    background: rgba(255, 255, 255, 0.09);
+    text-decoration: none;
+}
+
+.search { margin-bottom: 1.5rem; }
+
+.search-label {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sidebar-soft);
+    margin-bottom: 0.35rem;
+}
+
+.search-row { display: flex; gap: 0.4rem; }
+
+.search input[type="search"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-size: 0.9rem;
+}
+.search input[type="search"]::placeholder { color: var(--sidebar-soft); }
+.search input[type="search"]:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.search button {
+    padding: 0.5rem 0.8rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.search button:hover { background: var(--accent-dark); }
+
+.sidebar-entries h2 {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sidebar-soft);
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+}
+
+.sidebar-entries ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.92rem;
+}
+.sidebar-entries li { margin-bottom: 0.1rem; }
+.sidebar-entries a {
+    display: block;
+    color: var(--sidebar-ink);
+    padding: 0.22rem 0.4rem;
+    border-radius: 5px;
+}
+.sidebar-entries a:hover {
+    background: rgba(255, 255, 255, 0.09);
+    text-decoration: none;
+}
+.sidebar-entries .muted { color: var(--sidebar-soft); padding: 0.22rem 0.4rem; }
+
+/* ---------------------------------------------------------------- content */
+
+.content {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 2.5rem 3rem 4rem;
+    background: var(--paper);
+}
+
+.page-head { margin-bottom: 1.75rem; }
+
+h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+    margin: 0 0 0.4rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+.muted { color: var(--ink-soft); font-size: 0.95rem; margin: 0; }
+
+.entry-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.entry-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0.35rem 1.25rem;
+}
+.entry-list li { padding: 0.3rem 0; border-bottom: 1px solid var(--line); }
+.entry-list a { font-size: 1rem; }
+
+.empty {
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.15rem;
+    color: var(--ink-soft);
+}
+
+.notice {
+    background: var(--ok-bg);
+    color: var(--ok-ink);
+    border: 1px solid #b9e0c6;
+    border-radius: var(--radius);
+    padding: 0.7rem 1rem;
+    margin: 0 0 1.25rem;
+    font-size: 0.95rem;
+}
+
+.error {
+    background: var(--danger-bg);
+    color: var(--danger-ink);
+    border: 1px solid #f3c2c2;
+    border-radius: var(--radius);
+    padding: 0.7rem 1rem;
+    margin: 0 0 1.25rem;
+    font-size: 0.95rem;
+}
+
+/* ------------------------------------------------------------------ forms */
+
+.editor { max-width: 820px; }
+
+.editor label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin: 1rem 0 0.35rem;
+}
+
+.editor input[type="text"],
+.editor textarea {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--ink);
+    background: #fff;
+}
+.editor textarea {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    resize: vertical;
+    white-space: pre-wrap;
+}
+.editor input:focus,
+.editor textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+}
+
+button,
+.button {
+    display: inline-block;
+    padding: 0.55rem 1.05rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.95rem;
+    font-family: inherit;
+    cursor: pointer;
+}
+button:hover,
+.button:hover {
+    background: var(--accent-dark);
+    text-decoration: none;
+    color: #fff;
+}
+
+.button.ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    border-color: var(--line);
+}
+.button.ghost:hover {
+    background: var(--paper-soft);
+    color: var(--ink);
+}
+
+/* --------------------------------------------------------------- markdown */
+
+.markdown { max-width: 760px; font-size: 1.02rem; }
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+    line-height: 1.25;
+    margin: 2rem 0 0.6rem;
+    font-weight: 650;
+}
+.markdown h1 { font-size: 1.7rem; }
+.markdown h2 {
+    font-size: 1.35rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--line);
+}
+.markdown h3 { font-size: 1.12rem; }
+.markdown > :first-child { margin-top: 0; }
+
+.markdown p { margin: 0 0 1rem; }
+.markdown ul,
+.markdown ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+.markdown li { margin-bottom: 0.3rem; }
+
+.markdown blockquote {
+    margin: 0 0 1rem;
+    padding: 0.4rem 1rem;
+    border-left: 4px solid var(--line);
+    color: var(--ink-soft);
+    background: var(--paper-soft);
+}
+
+.markdown code {
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.1rem 0.3rem;
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+}
+
+.markdown pre {
+    background: #1f252b;
+    color: #e8edf2;
+    border-radius: var(--radius);
+    padding: 0.9rem 1.1rem;
+    overflow-x: auto;
+    margin: 0 0 1rem;
+}
+.markdown pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font-size: 0.88rem;
+    line-height: 1.55;
+}
+
+.markdown table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 0 0 1rem;
+}
+.markdown th,
+.markdown td {
+    border: 1px solid var(--line);
+    padding: 0.45rem 0.7rem;
+    text-align: left;
+}
+.markdown th { background: var(--paper-soft); }
+
+.markdown hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 2rem 0;
+}
+
+.markdown img { max-width: 100%; height: auto; }
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 900px) {
+    .layout { flex-direction: column; }
+    .sidebar {
+        flex: none;
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 1.15rem 1.25rem 1.4rem;
+    }
+    .sidebar-entries ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 0 0.75rem;
+    }
+    .content { padding: 1.75rem 1.25rem 3rem; }
+    h1 { font-size: 1.6rem; }
+}

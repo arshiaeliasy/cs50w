@@ -1,0 +1,29 @@
+{% comment %}
+Reusable listing card. Expects `listing` in the context; `watching` is an
+optional set of watched listing ids.
+{% endcomment %}
+<article class="card">
+    {% if listing.image_url %}
+        <a class="card-photo" href="{% url 'auctions:listing' listing.id %}">
+            <img src="{{ listing.image_url }}" alt="{{ listing.title }}">
+        </a>
+    {% else %}
+        <a class="card-photo placeholder" href="{% url 'auctions:listing' listing.id %}">
+            <span>No photo</span>
+        </a>
+    {% endif %}
+
+    <div class="card-body">
+        <h3><a href="{% url 'auctions:listing' listing.id %}">{{ listing.title }}</a></h3>
+        <p class="price">Current price: <strong>${{ listing.current_price|floatformat:2 }}</strong></p>
+        <p class="meta">
+            {% if listing.category %}
+                <a class="tag" href="{% url 'auctions:category' listing.category.id %}">{{ listing.category.name }}</a>
+            {% endif %}
+            <span class="owner">by {{ listing.owner.username }}</span>
+            {% if not listing.is_active %}<span class="badge closed">Closed</span>{% endif %}
+            {% if watching and listing.id in watching %}<span class="badge watching">Watching</span>{% endif %}
+        </p>
+        <p class="desc">{{ listing.description|truncatechars:140 }}</p>
+    </div>
+</article>

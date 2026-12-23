@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Mail{% endblock %}
+
+{% block body %}
+  <div class="auth-page">
+    <div class="auth-card">
+      <h1 class="auth-title"><span class="brand-mark">&#9993;</span> Mail</h1>
+      <p class="auth-subtitle">Create an account to start sending mail.</p>
+
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <p class="field-help">{{ field.help_text|safe }}</p>
+            {% endif %}
+            {% for error in field.errors %}
+              <p class="field-error">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+          <p class="field-error">{{ error }}</p>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-block">Register</button>
+      </form>
+
+      <p class="auth-alt">
+        Already have an account? <a href="{% url 'mail:login' %}">Log in</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

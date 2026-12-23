@@ -1,0 +1,6 @@
+# CS50W Project 2 - Commerce
+# Installed with: python -m pip install -r requirements.txt
+
+Django==6.1.4
+# Windows needs an explicit IANA time-zone database for zoneinfo.
+tzdata==2025.2

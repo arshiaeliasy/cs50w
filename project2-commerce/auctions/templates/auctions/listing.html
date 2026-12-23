@@ -1,0 +1,145 @@
+{% extends "auctions/layout.html" %}
+
+{% block title %}{{ listing.title }} &mdash; Commerce{% endblock %}
+
+{% block body %}
+    <div class="detail">
+        <div class="detail-photo">
+            {% if listing.image_url %}
+                <img src="{{ listing.image_url }}" alt="{{ listing.title }}">
+            {% else %}
+                <div class="placeholder big"><span>No photo provided</span></div>
+            {% endif %}
+        </div>
+
+        <div class="detail-info">
+            <h1>{{ listing.title }}</h1>
+
+            <p class="price big">Current price:
+                <strong>${{ listing.current_price|floatformat:2 }}</strong>
+            </p>
+
+            <p class="meta">
+                {% if listing.category %}
+                    <a class="tag" href="{% url 'auctions:category' listing.category.id %}">{{ listing.category.name }}</a>
+                {% else %}
+                    <span class="tag muted">Uncategorised</span>
+                {% endif %}
+                <span class="owner">Seller: <strong>{{ listing.owner.username }}</strong></span>
+                <span class="badge {% if listing.is_active %}open{% else %}closed{% endif %}">
+                    {% if listing.is_active %}Active{% else %}Closed{% endif %}
+                </span>
+            </p>
+
+            <p class="starting">Starting bid: ${{ listing.starting_bid|floatformat:2 }}
+                &middot; {{ listing.bid_count }} bid{{ listing.bid_count|pluralize }}</p>
+
+            <p class="description">{{ listing.description|linebreaks }}</p>
+
+            {% if is_closed %}
+                <div class="notice {% if user_won %}win{% else %}closed{% endif %}">
+                    <h2>Auction closed</h2>
+                    {% if highest_bid %}
+                        <p>The winning bid was <strong>${{ highest_bid.amount|floatformat:2 }}</strong>
+                           by <strong>{{ highest_bid.bidder.username }}</strong>.</p>
+                        {% if user.is_authenticated %}
+                            {% if user_won %}
+                                <p>🎉 Congratulations &mdash; you won this auction!</p>
+                            {% else %}
+                                <p>You did not win this auction.</p>
+                            {% endif %}
+                        {% else %}
+                            <p><a href="{% url 'auctions:login' %}">Log in</a> to see whether you won.</p>
+                        {% endif %}
+                    {% else %}
+                        <p>Nobody placed a bid, so there was no winner.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                <div class="actions">
+                    {# --- Watchlist --------------------------------------------- #}
+                    <form action="{% url 'auctions:toggle_watchlist' listing.id %}" method="post" class="inline">
+                        {% csrf_token %}
+                        {% if on_watchlist %}
+                            <button class="btn" type="submit">Remove from watchlist</button>
+                        {% else %}
+                            <button class="btn btn-primary" type="submit">Add to watchlist</button>
+                        {% endif %}
+                    </form>
+
+                    {# --- Close auction (owner only) ---------------------------- #}
+                    {% if is_owner and listing.is_active %}
+                        <form action="{% url 'auctions:close_listing' listing.id %}" method="post" class="inline"
+                              onsubmit="return confirm('Close this auction? This cannot be undone.');">
+                            {% csrf_token %}
+                            <button class="btn btn-danger" type="submit">Close auction</button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                {% if listing.is_active %}
+                    <div class="panel">
+                        <h2>Place a bid</h2>
+                        <p class="subtle">Your bid must be at least
+                            <strong>${{ listing.minimum_bid|floatformat:2 }}</strong>.</p>
+                        <form action="{% url 'auctions:place_bid' listing.id %}" method="post" class="inline">
+                            {% csrf_token %}
+                            {{ bid_form.amount }}
+                            <button class="btn btn-primary" type="submit">Bid</button>
+                        </form>
+                        {% if bid_form.amount.errors %}
+                            <ul class="errors">
+                                {% for error in bid_form.amount.errors %}<li>{{ error }}</li>{% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <div class="panel">
+                    <h2>Leave a comment</h2>
+                    <form action="{% url 'auctions:add_comment' listing.id %}" method="post">
+                        {% csrf_token %}
+                        {{ comment_form.body }}
+                        <button class="btn" type="submit">Post comment</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="notice"><a href="{% url 'auctions:login' %}">Log in</a> to bid, comment, or watch this listing.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="comments">
+        <h2>Comments ({{ listing.comments.all|length }})</h2>
+        <ul>
+            {% for comment in listing.comments.all %}
+                <li>
+                    <div class="comment-head">
+                        <strong>{{ comment.author.username }}</strong>
+                        <time>{{ comment.created_at|date:"M j, Y, g:i a" }}</time>
+                    </div>
+                    <p>{{ comment.body|linebreaks }}</p>
+                </li>
+            {% empty %}
+                <li class="empty">No comments yet.</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="bid-history">
+        <h2>Bid history</h2>
+        <ul>
+            {% for bid in listing.bids.all %}
+                <li>
+                    <strong>${{ bid.amount|floatformat:2 }}</strong>
+                    by {{ bid.bidder.username }}
+                    <time>{{ bid.created_at|date:"M j, Y, g:i a" }}</time>
+                </li>
+            {% empty %}
+                <li class="empty">No bids have been placed yet.</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

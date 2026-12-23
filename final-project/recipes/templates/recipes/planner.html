@@ -1,0 +1,121 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}Weekly planner · Recipe Box{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Weekly planner</h1>
+    <p class="lede">
+      Drag a meal onto another slot to move it — dropping one meal onto another
+      swaps them. Changes save immediately.
+    </p>
+  </div>
+  <div class="page-actions">
+    <a class="btn" href="{% url 'recipes:shopping_list' %}?week={{ week_start|date:'Y-m-d' }}&refresh=1">
+      Shopping list →
+    </a>
+  </div>
+</div>
+
+<div class="planner-toolbar">
+  <a class="btn btn-sm" href="?week={{ prev_week }}" aria-label="Previous week">← Previous</a>
+  <span class="week-label">{{ week_start|date:"j M" }} – {{ week_end|date:"j M Y" }}</span>
+  <a class="btn btn-sm" href="?week={{ next_week }}" aria-label="Next week">Next →</a>
+  <a class="btn btn-sm btn-ghost" href="?week={{ this_week }}">This week</a>
+  <span class="pill">{{ planned_count }} meal{{ planned_count|pluralize }} planned</span>
+</div>
+
+<p id="planner-status" class="small muted" role="status" aria-live="polite">
+  Ready. Drag a meal, or use the “+ Add” button in any empty slot.
+</p>
+
+<div class="planner-scroll">
+  <div class="planner-grid" id="planner-grid"
+       data-plan-url="{% url 'recipes:api_plan_entry' %}"
+       data-move-base="/api/plan/"
+       data-recipes='[{% for recipe in recipes %}{"id": {{ recipe.pk }}, "title": "{{ recipe.title|escapejs }}", "servings": {{ recipe.servings }}}{% if not forloop.last %},{% endif %}{% endfor %}]'>
+
+    {% for day in days %}
+      <section class="day-column {% if day.is_today %}is-today{% endif %}"
+               data-date="{{ day.iso }}" aria-label="{{ day.name }} {{ day.label }}">
+        <header class="day-head">
+          <span class="name">{{ day.name }}{% if day.is_today %} <span class="pill">today</span>{% endif %}</span>
+          <span class="date">{{ day.label }}</span>
+        </header>
+
+        {% for cell in day.cells %}
+          <div class="slot" data-drop-slot
+               data-date="{{ day.iso }}" data-meal="{{ cell.meal }}"
+               aria-label="{{ cell.label }} on {{ day.name }}">
+            <span class="slot-label">{{ cell.label }}</span>
+
+            {% if cell.entry %}
+              <div class="meal-chip" draggable="true"
+                   data-entry-id="{{ cell.entry.pk }}"
+                   data-date="{{ day.iso }}" data-meal="{{ cell.meal }}"
+                   data-title="{{ cell.entry.recipe.title }}"
+                   title="{{ cell.entry.recipe.title }} (serves {{ cell.entry.servings }}) — drag to move">
+                <span>
+                  <span class="title">{{ cell.entry.recipe.title }}</span><br>
+                  <span class="small">serves {{ cell.entry.servings }}</span>
+                </span>
+                <button class="btn btn-sm btn-ghost remove-meal" type="button"
+                        data-remove-meal="{{ cell.entry.pk }}"
+                        aria-label="Remove {{ cell.entry.recipe.title }} from this slot">✕</button>
+              </div>
+            {% else %}
+              <button class="slot-empty" type="button"
+                      data-add-meal
+                      data-date="{{ day.iso }}" data-meal="{{ cell.meal }}"
+                      data-label="{{ cell.label }} on {{ day.name }}">
+                + Add
+              </button>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </section>
+    {% endfor %}
+  </div>
+</div>
+
+{% if not recipes %}
+  <div class="empty-state" style="margin-top: 1rem;">
+    <span class="big" aria-hidden="true">📖</span>
+    <p>You need at least one recipe before you can plan meals.</p>
+    <a class="btn btn-sm btn-primary" href="{% url 'recipes:recipe_create' %}">Add a recipe</a>
+  </div>
+{% endif %}
+
+{# Modal used for tap-to-add on narrow screens (and keyboard users). #}
+<dialog id="add-meal-dialog" class="card" style="max-width: 460px; width: 92vw;">
+  <form method="dialog" id="add-meal-form">
+    <h2 style="margin-top: 0;">Add a meal</h2>
+    <p class="small muted" data-dialog-slot></p>
+
+    <div class="field">
+      <label for="dialog-recipe">Recipe</label>
+      <select id="dialog-recipe" name="recipe_id" required>
+        {% for recipe in recipes %}
+          <option value="{{ recipe.pk }}">{{ recipe.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="dialog-servings">Servings to cook</label>
+      <input id="dialog-servings" type="number" name="servings" min="1" value="2">
+    </div>
+
+    <div class="row">
+      <button class="btn btn-primary" type="submit" value="save">Add to plan</button>
+      <button class="btn btn-ghost" type="button" data-dialog-cancel>Cancel</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/planner.js' %}" defer></script>
+{% endblock %}

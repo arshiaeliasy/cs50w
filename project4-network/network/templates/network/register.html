@@ -1,0 +1,43 @@
+{% extends "network/layout.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block body %}
+  <section class="auth card">
+    <h1 class="auth__title">Register</h1>
+
+    {% if message %}
+      <p class="message message--error" role="alert">{{ message }}</p>
+    {% endif %}
+    {% if messages %}
+      {% for message in messages %}
+        <p class="message message--error" role="alert">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+
+    <form class="auth__form" action="{% url 'network:register' %}" method="post">
+      {% csrf_token %}
+      <label class="field">
+        <span class="field__label">Username</span>
+        <input class="field__input" type="text" name="username" autocomplete="username" autofocus required>
+      </label>
+      <label class="field">
+        <span class="field__label">Email <span class="field__hint">(optional)</span></span>
+        <input class="field__input" type="email" name="email" autocomplete="email">
+      </label>
+      <label class="field">
+        <span class="field__label">Password</span>
+        <input class="field__input" type="password" name="password" autocomplete="new-password" required>
+      </label>
+      <label class="field">
+        <span class="field__label">Confirm Password</span>
+        <input class="field__input" type="password" name="confirmation" autocomplete="new-password" required>
+      </label>
+      <button type="submit" class="btn btn--primary">Register</button>
+    </form>
+
+    <p class="auth__alt">
+      Already registered? <a href="{% url 'network:login' %}">Log in</a>.
+    </p>
+  </section>
+{% endblock %}

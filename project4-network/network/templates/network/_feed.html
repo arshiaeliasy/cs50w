@@ -1,0 +1,89 @@
+{% comment %}
+Feed partial: renders the posts container, the pagination controls and the
+hidden <template> that JavaScript clones when a post is created or paginated.
+
+Expected context:
+  page            - the current Django Page of posts
+  posts           - page.object_list
+  liked_ids       - ids of posts the viewer has liked
+  editable_ids    - ids of posts the viewer may edit
+  feed_endpoint   - URL returning this same feed as JSON
+{% endcomment %}
+<section
+  class="feed"
+  id="feed"
+  data-endpoint="{{ feed_endpoint }}"
+  data-page="{{ page.number }}"
+  data-num-pages="{{ paginator.num_pages }}"
+  data-can-write="{% if user.is_authenticated %}1{% else %}0{% endif %}"
+  data-viewer="{{ user.username }}"
+>
+  <div class="feed__header">
+    <h2 class="feed__title">{{ page_title }}</h2>
+    {% if page_title == 'All Posts' and user.is_authenticated %}
+      <button type="button" class="btn btn--ghost" id="feed-refresh" hidden>Refresh</button>
+    {% endif %}
+  </div>
+
+  <div id="posts-container" class="feed__posts">
+    {% for post in posts %}
+      {% include "network/_post.html" with post=post %}
+    {% empty %}
+      <p class="notice" id="feed-empty">There are no posts to show yet.</p>
+    {% endfor %}
+  </div>
+
+  <nav class="pager" id="pager" aria-label="Post pagination">
+    <button
+      type="button"
+      class="btn btn--page"
+      id="pager-previous"
+      data-page-target="{% if page.has_previous %}{{ page.previous_page_number }}{% endif %}"
+      {% if not page.has_previous %}disabled{% endif %}
+    >&laquo; Previous</button>
+
+    <span class="pager__status" id="pager-status">
+      Page {{ page.number }} of {{ paginator.num_pages }}
+    </span>
+
+    <button
+      type="button"
+      class="btn btn--page"
+      id="pager-next"
+      data-page-target="{% if page.has_next %}{{ page.next_page_number }}{% endif %}"
+      {% if not page.has_next %}disabled{% endif %}
+    >Next &raquo;</button>
+  </nav>
+</section>
+
+{% comment %}Cloned by app.js for every post it renders client-side.{% endcomment %}
+<template id="post-template">
+  <article class="post card" data-post-id="" data-liked="" data-likes="">
+    <header class="post__head">
+      <a class="post__author" href="" data-field="author-link">
+        <span data-field="author"></span>
+      </a>
+      <time class="post__time" data-field="timestamp" datetime=""></time>
+    </header>
+
+    <p class="post__content" data-field="content"></p>
+
+    <div class="post__edit" hidden>
+      <label class="sr-only" data-field="edit-label">Edit post</label>
+      <textarea class="post__edit-input" data-field="edit-input" rows="3" maxlength="2000"></textarea>
+      <div class="post__edit-actions">
+        <button type="button" class="btn btn--primary" data-action="save">Save</button>
+        <button type="button" class="btn btn--ghost" data-action="cancel">Cancel</button>
+        <span class="post__error" data-field="edit-error" role="alert"></span>
+      </div>
+    </div>
+
+    <footer class="post__foot">
+      <button type="button" class="btn btn--like" data-action="like" data-field="like">
+        <span data-field="like-label">Like</span> (<span data-field="like-count">0</span>)
+      </button>
+      <span class="post__likes-static" data-field="like-static" hidden></span>
+      <button type="button" class="btn btn--ghost" data-action="edit" data-field="edit" hidden>Edit</button>
+    </footer>
+  </article>
+</template>

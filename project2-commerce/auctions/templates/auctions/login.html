@@ -1,0 +1,27 @@
+{% extends "auctions/layout.html" %}
+
+{% block title %}Log in &mdash; Commerce{% endblock %}
+
+{% block body %}
+    <h1>Log in</h1>
+
+    {% if message %}
+        <ul class="errors"><li>{{ message }}</li></ul>
+    {% endif %}
+
+    <form class="stack narrow" action="{% url 'auctions:login' %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="field">
+            <label for="username">Username</label>
+            <input type="text" name="username" id="username" autocomplete="username" autofocus required>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Log in</button>
+    </form>
+
+    <p class="subtle">Don&rsquo;t have an account? <a href="{% url 'auctions:register' %}">Register</a>.</p>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}Shopping list · Recipe Box{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Shopping list</h1>
+    <p class="lede">
+      Week of {{ week_start|date:"j M" }} – {{ week_end|date:"j M Y" }}.
+      Amounts for the same ingredient and unit are added together; different
+      units stay on their own line.
+    </p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="?week={{ week_start|date:'Y-m-d' }}&refresh=1">Regenerate from plan</a>
+    <a class="btn" href="{% url 'recipes:planner' %}?week={{ week_start|date:'Y-m-d' }}">Back to planner</a>
+  </div>
+</div>
+
+<div class="planner-toolbar">
+  <a class="btn btn-sm" href="?week={{ prev_week }}" aria-label="Previous week">← Previous</a>
+  <span class="week-label">{{ week_start|date:"j M" }} – {{ week_end|date:"j M Y" }}</span>
+  <a class="btn btn-sm" href="?week={{ next_week }}" aria-label="Next week">Next →</a>
+  <a class="btn btn-sm btn-ghost" href="?week={{ this_week }}">This week</a>
+</div>
+
+<section class="card" id="shopping-panel"
+         data-list-url="{% url 'recipes:api_shopping_list' %}"
+         data-toggle-base="/api/shopping/"
+         data-week="{{ week_start|date:'Y-m-d' }}">
+
+  <div class="between">
+    <h2 style="margin: 0;">To buy</h2>
+    <span id="shopping-progress-label" class="small muted">
+      {{ checked_count }} of {{ total_count }} done
+    </span>
+  </div>
+  <div class="progress-track" style="margin: .5rem 0 1rem;">
+    <span id="shopping-progress-bar"
+          style="width: {% if total_count %}{% widthratio checked_count total_count 100 %}{% else %}0{% endif %}%"></span>
+  </div>
+
+  <ul class="shopping-list" id="shopping-items" data-items>
+    {% for item in items %}
+      <li class="shopping-item {% if item.is_checked %}is-checked{% endif %}"
+          data-item-id="{{ item.pk }}">
+        <input type="checkbox" data-toggle-item="{{ item.pk }}"
+               id="item-{{ item.pk }}"
+               {% if item.is_checked %}checked{% endif %}>
+        <label class="item-name" for="item-{{ item.pk }}">{{ item.name }}</label>
+        {% if item.is_manual %}<span class="manual-flag">added by you</span>{% endif %}
+        <span class="item-qty">{{ item.display_quantity }}{% if item.unit %} {{ item.unit }}{% endif %}</span>
+      </li>
+    {% empty %}
+      <li class="empty-state">
+        <span class="big" aria-hidden="true">🛒</span>
+        <p>Nothing to buy for this week yet.</p>
+        <a class="btn btn-sm" href="{% url 'recipes:planner' %}?week={{ week_start|date:'Y-m-d' }}">Plan some meals</a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <form class="row" id="add-item-form" style="margin-top: 1rem; align-items: flex-end;"
+        data-add-url="{% url 'recipes:api_shopping_add' %}">
+    {% csrf_token %}
+    <div class="field" style="flex: 2 1 180px; margin: 0;">
+      <label for="new-item-name">Add your own item</label>
+      <input id="new-item-name" type="text" name="name" placeholder="Bin bags" required>
+    </div>
+    <div class="field" style="flex: 0 1 5rem; margin: 0;">
+      <label for="new-item-qty">Qty</label>
+      <input id="new-item-qty" type="number" name="quantity" min="0.01" step="any" value="1">
+    </div>
+    <div class="field" style="flex: 0 1 6rem; margin: 0;">
+      <label for="new-item-unit">Unit</label>
+      <input id="new-item-unit" type="text" name="unit" placeholder="pack">
+    </div>
+    <button class="btn btn-sm" type="submit">Add</button>
+    <p class="field-hint" data-add-feedback role="status" aria-live="polite"></p>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/shopping_list.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,7 @@
+# Core framework.
+# Django 6.1.4 is what this project was developed and tested against.
+Django==6.1.4
+
+# Time zone database. Django's USE_TZ=True support needs this on Windows,
+# where the system tzdata is not available to Python.
+tzdata==2026.6

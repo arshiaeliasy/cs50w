@@ -1,0 +1,304 @@
+/* ==========================================================================
+   Google front-end clone - shared stylesheet for index.html, images.html
+   and advanced.html. Styling intentionally mirrors Google's own aesthetics:
+   centred content, rounded search box, grey action buttons, blue primary
+   button, subtle hover/focus states.
+   ========================================================================== */
+
+:root {
+    --blue: #4285f4;
+    --red: #ea4335;
+    --yellow: #fbbc05;
+    --green: #34a853;
+    --text: #202124;
+    --text-muted: #5f6368;
+    --border: #dfe1e5;
+    --surface: #fff;
+    --shadow-sm: 0 1px 6px rgba(32, 33, 36, 0.28);
+    --shadow-btn: 0 1px 1px rgba(0, 0, 0, 0.1);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--text);
+    font-family: arial, "Helvetica Neue", helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* --------------------------------------------------------------- top nav */
+
+.top-nav {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 22px;
+}
+
+.nav-link {
+    color: var(--text);
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-link:hover,
+.nav-link:focus {
+    text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------ logo */
+
+.logo {
+    display: flex;
+    justify-content: center;
+    font-family: "Product Sans", "Google Sans", arial, sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    user-select: none;
+}
+
+.logo--home {
+    font-size: 90px;
+}
+
+.logo--small {
+    font-size: 34px;
+}
+
+.logo__blue { color: var(--blue); }
+.logo__red { color: var(--red); }
+.logo__yellow { color: var(--yellow); }
+.logo__green { color: var(--green); }
+
+.logo-sub {
+    margin: 6px 0 0;
+    color: var(--blue);
+    font-size: 18px;
+    text-align: center;
+}
+
+/* --------------------------------------------------- centred home layout */
+
+.home {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.home .logo--home {
+    margin-bottom: 28px;
+}
+
+.search-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 584px;
+}
+
+/* ------------------------------------------------- rounded search field */
+
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+}
+
+.search-box:hover,
+.search-box:focus-within {
+    border-color: transparent;
+    box-shadow: var(--shadow-sm);
+}
+
+.search-box__icon {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-right: 12px;
+    fill: #9aa0a6;
+}
+
+.search-box__input {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    font-family: inherit;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 29px;
+}
+
+.gbtn {
+    min-width: 54px;
+    padding: 0 16px;
+    height: 36px;
+    background-color: #f8f9fa;
+    border: 1px solid #f8f9fa;
+    border-radius: 4px;
+    color: #3c4043;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: var(--shadow-btn);
+}
+
+.gbtn:hover {
+    background-color: #f8f9fa;
+    border-color: #dadce0;
+    color: #202124;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+}
+
+.gbtn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 1px;
+}
+
+/* Google's Advanced Search button: blue background, white text */
+.gbtn--primary {
+    background-color: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+    font-weight: 700;
+}
+
+.gbtn--primary:hover {
+    background-color: #357ae8;
+    border-color: #357ae8;
+    color: #fff;
+}
+
+/* -------------------------------------------------------- advanced page */
+
+.advanced {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 72px 32px 48px;
+}
+
+.advanced__head {
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+}
+
+.advanced__title {
+    margin: 0 0 2px;
+    color: #d93025;
+    font-size: 20px;
+    font-weight: 400;
+}
+
+.rule {
+    margin: 20px 0 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+}
+
+.advanced-form {
+    padding-top: 32px;
+}
+
+.advanced-form__heading {
+    margin: 0 0 20px;
+    color: var(--text);
+    font-size: 16px;
+}
+
+/* Four options stacked vertically, every text field left aligned */
+.field-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 9px 0;
+}
+
+.field-row__label {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.field-row__input {
+    width: 100%;
+    max-width: 520px;
+    height: 30px;
+    padding: 2px 8px;
+    border: 1px solid #d9d9d9;
+    border-radius: 1px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.field-row__input:focus {
+    border-color: var(--blue);
+    outline: 1px solid var(--blue);
+}
+
+.button-row--advanced {
+    justify-content: flex-end;
+    max-width: calc(260px + 16px + 520px);
+    margin-top: 24px;
+}
+
+@media (max-width: 700px) {
+    .advanced {
+        padding: 64px 20px 40px;
+    }
+
+    .field-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .button-row--advanced {
+        justify-content: flex-start;
+        max-width: none;
+    }
+
+    .logo--home {
+        font-size: 64px;
+    }
+}

@@ -1,0 +1,34 @@
+{% extends "network/layout.html" %}
+
+{% block title %}All Posts{% endblock %}
+
+{% block body %}
+  {% if user.is_authenticated %}
+    <section class="composer card">
+      <h2 class="composer__title">New Post</h2>
+      <form id="new-post-form" class="composer__form" data-endpoint="{% url 'network:api_posts' %}">
+        <label class="sr-only" for="new-post-content">What's on your mind?</label>
+        <textarea
+          id="new-post-content"
+          name="content"
+          class="composer__input"
+          rows="3"
+          maxlength="2000"
+          placeholder="What's on your mind?"
+          required
+        ></textarea>
+        <div class="composer__footer">
+          <span class="composer__error" id="new-post-error" role="alert"></span>
+          <button type="submit" class="btn btn--primary" id="new-post-submit">Post</button>
+        </div>
+      </form>
+    </section>
+  {% else %}
+    <p class="notice">
+      <a href="{% url 'network:login' %}">Log in</a> or
+      <a href="{% url 'network:register' %}">register</a> to write a post.
+    </p>
+  {% endif %}
+
+  {% include "network/_feed.html" %}
+{% endblock %}

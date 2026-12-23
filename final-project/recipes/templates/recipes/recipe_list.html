@@ -1,0 +1,30 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}Recipes · Recipe Box{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Your recipes</h1>
+    <p class="lede">
+      {{ total_count|default:0 }} saved · {{ favourite_count|default:0 }} favourite{{ favourite_count|pluralize }}.
+      Search matches titles, tags and ingredient names.
+    </p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'recipes:recipe_create' %}">+ New recipe</a>
+  </div>
+</div>
+
+<div id="recipe-search-panel"
+     data-search-url="{% url 'recipes:api_recipe_search' %}"
+     data-create-url="{% url 'recipes:recipe_create' %}">
+  {% include 'recipes/_recipe_results.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/recipe_search.js' %}" defer></script>
+  <script src="{% static 'js/favourites.js' %}" defer></script>
+{% endblock %}

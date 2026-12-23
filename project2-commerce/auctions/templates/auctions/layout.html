@@ -1,0 +1,49 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Commerce{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'auctions/styles.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="bar">
+            <a class="brand" href="{% url 'auctions:index' %}">🛒 Commerce</a>
+            <nav class="nav">
+                <a href="{% url 'auctions:index' %}">Active listings</a>
+                <a href="{% url 'auctions:categories' %}">Categories</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'auctions:watchlist' %}">My watchlist</a>
+                    <a href="{% url 'auctions:create_listing' %}">Sell an item</a>
+                {% endif %}
+            </nav>
+            <div class="session">
+                {% if user.is_authenticated %}
+                    <span class="who">Signed in as <strong>{{ user.username }}</strong></span>
+                    <a class="btn btn-quiet" href="{% url 'auctions:logout' %}">Log out</a>
+                {% else %}
+                    <a class="btn btn-quiet" href="{% url 'auctions:login' %}">Log in</a>
+                    <a class="btn btn-quiet" href="{% url 'auctions:register' %}">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="message {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% block body %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>CS50W Project 2 &mdash; Commerce. Built with Django.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{% comment %}
+Reusable recipe card.
+
+Rendered server-side from a Recipe instance for the initial page load, and
+re-created client-side by static/js/recipe_search.js for AJAX search results
+(the markup shape is kept identical so CSS applies to both).
+{% endcomment %}
+<article class="recipe-card" data-recipe-id="{{ recipe.pk }}">
+  <div class="thumb">
+    {% if recipe.image %}
+      <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+    {% else %}
+      <span class="placeholder" aria-hidden="true">🥘</span>
+    {% endif %}
+  </div>
+
+  <div class="body">
+    <div class="meta-row">
+      <h3><a href="{% url 'recipes:recipe_detail' recipe.pk %}">{{ recipe.title }}</a></h3>
+      <button class="fav-btn" type="button"
+              data-favourite="{{ recipe.pk }}"
+              aria-pressed="{% if recipe.is_favourite %}true{% else %}false{% endif %}"
+              title="{% if recipe.is_favourite %}Remove from favourites{% else %}Add to favourites{% endif %}">
+        <span aria-hidden="true">{% if recipe.is_favourite %}★{% else %}☆{% endif %}</span>
+        <span class="visually-hidden">Toggle favourite</span>
+      </button>
+    </div>
+
+    {% if recipe.description %}
+      <p class="desc">{{ recipe.description }}</p>
+    {% endif %}
+
+    <div class="meta">
+      <span class="pill">{{ recipe.prep_display }}</span>
+      <span class="pill">Serves {{ recipe.servings }}</span>
+      <span class="pill">{{ recipe.ingredients.count }} ingredients</span>
+    </div>
+
+    {% if recipe.tags.all %}
+      <div class="meta">
+        {% for tag in recipe.tags.all %}
+          <span class="tag">{{ tag.name }}</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</article>

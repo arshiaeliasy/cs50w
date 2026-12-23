@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Google Images</title>
+        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%234285F4' d='M45.1 24.5c0-1.6-.1-2.8-.4-4H24v7.3h12.1c-.2 2-1.6 5-4.5 7l-.1.3 6.5 5 .5.1c4.2-3.9 6.6-9.5 6.6-15.7z'/%3E%3Cpath fill='%2334A853' d='M24 46c6 0 11-2 14.6-5.4l-6.9-5.4c-1.9 1.3-4.4 2.2-7.7 2.2-5.8 0-10.7-3.8-12.4-9.1l-.3.1-6.7 5.2-.1.3C8.1 41.1 15.4 46 24 46z'/%3E%3Cpath fill='%23FBBC05' d='M11.6 28.3c-.5-1.4-.7-2.8-.7-4.3s.3-3 .7-4.3v-.3l-6.8-5.3-.2.1C3.3 17.1 2.5 20.4 2.5 24s.8 6.9 2.1 9.8l6.9-5.5z'/%3E%3Cpath fill='%23EA4335' d='M24 9.4c4.1 0 6.9 1.8 8.5 3.3l6.1-6C34.9 3.5 30 2 24 2 15.4 2 8.1 6.9 5.1 14.2l6.9 5.4C13.3 14.4 18.2 9.4 24 9.4z'/%3E%3C/svg%3E">
+        <link rel="stylesheet" href="styles.css">
+    </head>
+    <body>
+        <!-- Upper-right navigation, as on Google's own homepage -->
+        <nav class="top-nav">
+            <a class="nav-link" href="index.html">Google Search</a>
+            <a class="nav-link" href="advanced.html">Advanced Search</a>
+        </nav>
+
+        <main class="home">
+            <div class="logo logo--home" role="img" aria-label="Google">
+                <span class="logo__blue">G</span><span class="logo__red">o</span><span class="logo__yellow">o</span><span class="logo__blue">g</span><span class="logo__green">l</span><span class="logo__red">e</span>
+            </div>
+            <p class="logo-sub">Images</p>
+
+            <form class="search-form" action="https://www.google.com/search" method="get">
+                <!-- tbm=isch tells Google to serve the Image Search results -->
+                <input type="hidden" name="tbm" value="isch">
+                <div class="search-box">
+                    <svg class="search-box__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    </svg>
+                    <input class="search-box__input" type="text" name="q" aria-label="Search Images" autocomplete="off" autofocus>
+                </div>
+
+                <div class="button-row">
+                    <input class="gbtn" type="submit" value="Image Search">
+                </div>
+            </form>
+        </main>
+    </body>
+</html>

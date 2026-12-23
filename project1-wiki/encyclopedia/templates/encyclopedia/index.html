@@ -1,0 +1,23 @@
+{% extends "encyclopedia/layout.html" %}
+
+{% block title %}All entries &middot; Wiki{% endblock %}
+
+{% block content %}
+    <header class="page-head">
+        <h1>All encyclopedia entries</h1>
+        <p class="muted">{{ entries|length }} entr{{ entries|length|pluralize:"y,ies" }} available. Click a title to read it.</p>
+    </header>
+
+    {% if entries %}
+        <ul class="entry-list">
+            {% for name in entries %}
+                <li><a href="{% url 'encyclopedia:entry' title=name %}">{{ name }}</a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty">
+            There are no entries yet.
+            <a href="{% url 'encyclopedia:new' %}">Create the first one.</a>
+        </p>
+    {% endif %}
+{% endblock %}

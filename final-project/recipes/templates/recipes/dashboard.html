@@ -1,0 +1,76 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}Dashboard · Recipe Box{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Hello, {{ user.username }}</h1>
+    <p class="lede">Week of {{ week_start|date:"j F Y" }} — here is where things stand.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'recipes:recipe_create' %}">+ New recipe</a>
+    <a class="btn" href="{% url 'recipes:planner' %}">Open planner</a>
+  </div>
+</div>
+
+<section class="stat-cards">
+  <div class="stat-card">
+    <span class="value">{{ recipe_count }}</span>
+    <span class="label">Recipes saved</span>
+  </div>
+  <div class="stat-card">
+    <span class="value">{{ favourite_count }}</span>
+    <span class="label">Favourites</span>
+  </div>
+  <div class="stat-card">
+    <span class="value">{{ planned_count }}</span>
+    <span class="label">Meals planned this week</span>
+  </div>
+  <div class="stat-card">
+    <span class="value">{{ shopping_open }}</span>
+    <span class="label">Items still to buy</span>
+  </div>
+</section>
+
+<div class="detail-grid" style="margin-top: 1.25rem;">
+  <section class="card">
+    <h2>Coming up</h2>
+    {% if upcoming %}
+      <ul class="ingredient-list">
+        {% for entry in upcoming %}
+          <li>
+            <span>
+              <strong><a href="{% url 'recipes:recipe_detail' entry.recipe.pk %}">{{ entry.recipe.title }}</a></strong><br>
+              <span class="small muted">{{ entry.get_meal_display }} · {{ entry.date|date:"D j M" }} · serves {{ entry.servings }}</span>
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <span class="big" aria-hidden="true">🗓️</span>
+        <p>Nothing planned yet for the rest of this week.</p>
+        <a class="btn btn-sm" href="{% url 'recipes:planner' %}">Plan some meals</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Recently added</h2>
+    {% if recent_recipes %}
+      <ul class="ingredient-list">
+        {% for recipe in recent_recipes %}
+          <li>
+            <a href="{% url 'recipes:recipe_detail' recipe.pk %}">{{ recipe.title }}</a>
+            <span class="small muted">{{ recipe.prep_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted small">No recipes yet.</p>
+      <a class="btn btn-sm" href="{% url 'recipes:recipe_create' %}">Add your first recipe</a>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

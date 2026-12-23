@@ -1,0 +1,43 @@
+{% extends "network/layout.html" %}
+
+{% block title %}{{ profile_user.username }}{% endblock %}
+
+{% block body %}
+  <section class="profile card" id="profile" data-username="{{ profile_user.username }}">
+    <div class="profile__identity">
+      <div class="profile__avatar" aria-hidden="true">{{ profile_user.username|slice:":1"|upper }}</div>
+      <div>
+        <h1 class="profile__name">@{{ profile_user.username }}</h1>
+        <p class="profile__joined">Joined {{ profile_user.date_joined|date:"F Y" }}</p>
+      </div>
+    </div>
+
+    <dl class="profile__stats">
+      <div class="stat">
+        <dt>Posts</dt>
+        <dd id="profile-post-count">{{ post_count }}</dd>
+      </div>
+      <div class="stat">
+        <dt>Followers</dt>
+        <dd id="profile-followers">{{ follower_count }}</dd>
+      </div>
+      <div class="stat">
+        <dt>Following</dt>
+        <dd id="profile-following">{{ following_count }}</dd>
+      </div>
+    </dl>
+
+    {% if user.is_authenticated and not is_self %}
+      <button
+        type="button"
+        class="btn {% if is_following %}btn--ghost{% else %}btn--primary{% endif %}"
+        id="follow-button"
+        data-endpoint="{% url 'network:api_follow' profile_user.username %}"
+        data-following="{% if is_following %}1{% else %}0{% endif %}"
+      >{% if is_following %}Unfollow{% else %}Follow{% endif %}</button>
+      <span class="post__error" id="follow-error" role="alert"></span>
+    {% endif %}
+  </section>
+
+  {% include "network/_feed.html" %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "auctions/layout.html" %}
+
+{% block title %}My watchlist &mdash; Commerce{% endblock %}
+
+{% block body %}
+    <h1>My watchlist</h1>
+
+    <div class="grid">
+        {% for listing in listings %}
+            <div class="watch-row">
+                {% include "auctions/_listing_card.html" %}
+                <form action="{% url 'auctions:toggle_watchlist' listing.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="watchlist">
+                    <button class="btn" type="submit">Remove from watchlist</button>
+                </form>
+            </div>
+        {% empty %}
+            <p class="empty">You are not watching any listings yet.
+                <a href="{% url 'auctions:index' %}">Browse active listings.</a></p>
+        {% endfor %}
+    </div>
+{% endblock %}

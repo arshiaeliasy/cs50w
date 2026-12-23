@@ -1,0 +1,33 @@
+{% extends "auctions/layout.html" %}
+
+{% block title %}Sell an item &mdash; Commerce{% endblock %}
+
+{% block body %}
+    <h1>Sell an item</h1>
+    <p class="subtle">Give your item a title, describe it, and pick a starting bid.</p>
+
+    <form class="stack" action="{% url 'auctions:create_listing' %}" method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <ul class="errors">
+                {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+                {% if field.errors %}
+                    <ul class="errors">
+                        {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button class="btn btn-primary" type="submit">Publish listing</button>
+    </form>
+{% endblock %}

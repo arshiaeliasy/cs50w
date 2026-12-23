@@ -1,0 +1,28 @@
+{% extends "encyclopedia/layout.html" %}
+
+{% block title %}Search results &middot; Wiki{% endblock %}
+
+{% block content %}
+    <header class="page-head">
+        <h1>Search results</h1>
+        {% if searched %}
+            <p class="muted">{{ entries|length }} match{{ entries|length|pluralize:"es" }} for
+                &ldquo;{{ query }}&rdquo;.</p>
+        {% else %}
+            <p class="muted">Type a query into the search box to look for an entry.</p>
+        {% endif %}
+    </header>
+
+    {% if entries %}
+        <ul class="entry-list">
+            {% for name in entries %}
+                <li><a href="{% url 'encyclopedia:entry' title=name %}">{{ name }}</a></li>
+            {% endfor %}
+        </ul>
+    {% elif searched %}
+        <p class="empty">
+            No encyclopedia entries contain &ldquo;{{ query }}&rdquo;.
+            You could <a href="{% url 'encyclopedia:new' %}">create that page</a>.
+        </p>
+    {% endif %}
+{% endblock %}

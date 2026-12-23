@@ -1,0 +1,52 @@
+{% comment %}A single post card (server-rendered).{% endcomment %}
+<article
+  class="post card"
+  data-post-id="{{ post.id }}"
+  data-liked="{% if post.id in liked_ids %}1{% else %}0{% endif %}"
+  data-likes="{{ post.like_count }}"
+>
+  <header class="post__head">
+    <a class="post__author" href="{% url 'network:profile' post.author.username %}">
+      @{{ post.author.username }}
+    </a>
+    <time class="post__time" datetime="{{ post.timestamp|date:'c' }}">
+      {{ post.timestamp|date:"M j, Y, g:i a" }}
+    </time>
+  </header>
+
+  <p class="post__content">{{ post.content }}</p>
+
+  <div class="post__edit" hidden>
+    <label class="sr-only" for="edit-input-{{ post.id }}">Edit post</label>
+    <textarea
+      class="post__edit-input"
+      id="edit-input-{{ post.id }}"
+      rows="3"
+      maxlength="2000"
+    >{{ post.content }}</textarea>
+    <div class="post__edit-actions">
+      <button type="button" class="btn btn--primary" data-action="save">Save</button>
+      <button type="button" class="btn btn--ghost" data-action="cancel">Cancel</button>
+      <span class="post__error" role="alert"></span>
+    </div>
+  </div>
+
+  <footer class="post__foot">
+    {% if user.is_authenticated %}
+      <button
+        type="button"
+        class="btn btn--like{% if post.id in liked_ids %} is-liked{% endif %}"
+        data-action="like"
+      >
+        {% if post.id in liked_ids %}Unlike{% else %}Like{% endif %}
+        (<span class="like-count">{{ post.like_count }}</span>)
+      </button>
+    {% else %}
+      <span class="post__likes-static">Likes: {{ post.like_count }}</span>
+    {% endif %}
+
+    {% if post.id in editable_ids %}
+      <button type="button" class="btn btn--ghost" data-action="edit">Edit</button>
+    {% endif %}
+  </footer>
+</article>

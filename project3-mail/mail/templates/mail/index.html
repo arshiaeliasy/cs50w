@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mail{% endblock %}
+
+{% block head %}
+  {# The JavaScript API client reads this token to authenticate POST/PUT. #}
+  <meta name="csrf-token" content="{{ csrf_token }}">
+{% endblock %}
+
+{% block body_attrs %}data-user-email="{{ request.user.email }}"{% endblock %}
+
+{% block body %}
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">&#9993;</span>
+      <span class="brand-name">Mail</span>
+    </div>
+
+    <nav class="mailbox-nav" aria-label="Mailboxes">
+      <button type="button" class="nav-btn" data-mailbox="inbox">Inbox</button>
+      <button type="button" class="nav-btn" data-mailbox="sent">Sent</button>
+      <button type="button" class="nav-btn" data-mailbox="archive">Archived</button>
+      <button type="button" class="nav-btn nav-btn-primary" id="compose-btn">Compose</button>
+    </nav>
+
+    <div class="account">
+      <span class="account-email" title="Signed in as">{{ request.user.email }}</span>
+      <form class="logout-form" action="{% url 'mail:logout' %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="link-btn">Log out</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="app">
+    <!-- Errors and confirmations for the API client -->
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <!-- Mailbox listing -->
+    <section id="emails-view" class="view" hidden>
+      <h2 id="mailbox-title" class="view-title">Inbox</h2>
+      <div id="emails-list" class="emails-list"></div>
+    </section>
+
+    <!-- A single email -->
+    <section id="email-view" class="view" hidden></section>
+
+    <!-- Compose / reply form -->
+    <section id="compose-view" class="view" hidden>
+      <h2 class="view-title">Compose</h2>
+      <form id="compose-form" class="compose-form" novalidate>
+        <div class="field">
+          <label for="compose-recipients">To</label>
+          <input
+            type="text"
+            id="compose-recipients"
+            name="recipients"
+            placeholder="someone@example.com, other@example.com"
+            autocomplete="off"
+          >
+        </div>
+        <div class="field">
+          <label for="compose-subject">Subject</label>
+          <input type="text" id="compose-subject" name="subject" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="compose-body">Message</label>
+          <textarea id="compose-body" name="body" rows="12"></textarea>
+        </div>
+        <div class="compose-actions">
+          <button type="submit" class="btn btn-primary">Send</button>
+          <button type="button" class="btn" id="compose-cancel">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="{% static 'mail/inbox.js' %}"></script>
+{% endblock %}

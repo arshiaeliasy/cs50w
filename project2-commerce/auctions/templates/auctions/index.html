@@ -1,0 +1,33 @@
+{% extends "auctions/layout.html" %}
+
+{% block title %}Active listings &mdash; Commerce{% endblock %}
+
+{% block body %}
+    <div class="page-head">
+        <h1>Active listings</h1>
+        {% if categories %}
+            <div class="category-strip">
+                <span>Browse:</span>
+                {% for category in categories %}
+                    <a class="tag" href="{% url 'auctions:category' category.id %}">{{ category.name }}</a>
+                {% empty %}
+                    <em>No categories yet.</em>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="grid">
+        {% for listing in listings %}
+            {% include "auctions/_listing_card.html" %}
+        {% empty %}
+            <p class="empty">There are no active listings right now.
+                {% if user.is_authenticated %}
+                    <a href="{% url 'auctions:create_listing' %}">Be the first to sell something.</a>
+                {% else %}
+                    <a href="{% url 'auctions:login' %}">Log in</a> to start selling.
+                {% endif %}
+            </p>
+        {% endfor %}
+    </div>
+{% endblock %}

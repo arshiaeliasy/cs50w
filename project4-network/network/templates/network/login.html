@@ -1,0 +1,31 @@
+{% extends "network/layout.html" %}
+
+{% block title %}Log In{% endblock %}
+
+{% block body %}
+  <section class="auth card">
+    <h1 class="auth__title">Log In</h1>
+
+    {% if message %}
+      <p class="message message--error" role="alert">{{ message }}</p>
+    {% endif %}
+
+    <form class="auth__form" action="{% url 'network:login' %}" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <label class="field">
+        <span class="field__label">Username</span>
+        <input class="field__input" type="text" name="username" autocomplete="username" autofocus required>
+      </label>
+      <label class="field">
+        <span class="field__label">Password</span>
+        <input class="field__input" type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="btn btn--primary">Log In</button>
+    </form>
+
+    <p class="auth__alt">
+      Don’t have an account? <a href="{% url 'network:register' %}">Register</a>.
+    </p>
+  </section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Log in - Mail{% endblock %}
+
+{% block body %}
+  <div class="auth-page">
+    <div class="auth-card">
+      <h1 class="auth-title"><span class="brand-mark">&#9993;</span> Mail</h1>
+      <p class="auth-subtitle">Log in to your mailbox.</p>
+
+      {% if form.non_field_errors %}
+        <div class="notice notice-error">
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+        </div>
+        <div class="field">
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+      </form>
+
+      <p class="auth-alt">
+        No account yet? <a href="{% url 'mail:register' %}">Register</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

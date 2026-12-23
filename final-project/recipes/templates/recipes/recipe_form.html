@@ -1,0 +1,200 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}{% if mode == 'create' %}New recipe{% else %}Edit {{ recipe.title }}{% endif %} · Recipe Box{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if mode == 'create' %}New recipe{% else %}Edit recipe{% endif %}</h1>
+    <p class="lede">
+      Add ingredient and step rows without leaving the page. Quantities must be
+      greater than zero; a title is required.
+    </p>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" id="recipe-form" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="form-error" role="alert">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <section class="card">
+    <h2>Basics</h2>
+    <div class="form-grid">
+      <div class="field span-2 {% if form.title.errors %}has-error{% endif %}">
+        <label for="{{ form.title.id_for_label }}">Title <span aria-hidden="true">*</span></label>
+        {{ form.title }}
+        {% if form.title.errors %}
+          <ul class="errorlist">{% for error in form.title.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+
+      <div class="field {% if form.servings.errors %}has-error{% endif %}">
+        <label for="{{ form.servings.id_for_label }}">Servings</label>
+        {{ form.servings }}
+        {% if form.servings.errors %}
+          <ul class="errorlist">{% for error in form.servings.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+
+      <div class="field {% if form.prep_minutes.errors %}has-error{% endif %}">
+        <label for="{{ form.prep_minutes.id_for_label }}">Prep time (minutes)</label>
+        {{ form.prep_minutes }}
+        {% if form.prep_minutes.errors %}
+          <ul class="errorlist">{% for error in form.prep_minutes.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+
+      <div class="field span-2">
+        <label for="{{ form.description.id_for_label }}">Description</label>
+        {{ form.description }}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.image.id_for_label }}">Photo (optional)</label>
+        {{ form.image }}
+        {% if recipe.image %}
+          <p class="field-hint">Current file: {{ recipe.image.name }}</p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.tag_text.id_for_label }}">Tags</label>
+        {{ form.tag_text }}
+        <p class="field-hint">{{ form.tag_text.help_text }}</p>
+      </div>
+    </div>
+  </section>
+
+  {# ---------------- Ingredients (JS-managed rows) ---------------- #}
+  <section class="card">
+    <div class="repeat-head">
+      <div class="form-section-title">
+        <h2>Ingredients</h2>
+        <span class="faint small">name · quantity · unit</span>
+      </div>
+      <button class="btn btn-sm" type="button" data-add-row="ingredients">+ Add ingredient</button>
+    </div>
+
+    {{ ingredient_formset.management_form }}
+    {% if ingredient_formset.non_form_errors %}
+      <div class="form-error">{{ ingredient_formset.non_form_errors }}</div>
+    {% endif %}
+
+    <div class="repeat-group" id="ingredient-rows" data-formset="ingredients">
+      {% for row in ingredient_formset %}
+        <div class="repeat-row ingredient-row" data-row>
+          {% for hidden in row.hidden_fields %}{{ hidden }}{% endfor %}
+          <div class="field">
+            <label class="visually-hidden" for="{{ row.name.id_for_label }}">Ingredient name</label>
+            {{ row.name }}
+            {% if row.name.errors %}<p class="field-error">{{ row.name.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="field">
+            <label class="visually-hidden" for="{{ row.quantity.id_for_label }}">Quantity</label>
+            {{ row.quantity }}
+            {% if row.quantity.errors %}<p class="field-error">{{ row.quantity.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="field">
+            <label class="visually-hidden" for="{{ row.unit.id_for_label }}">Unit</label>
+            {{ row.unit }}
+            {% if row.unit.errors %}<p class="field-error">{{ row.unit.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="remove-row">
+            <span class="visually-hidden">{{ row.DELETE }}</span>
+            <button class="btn btn-sm btn-danger" type="button" data-remove-row
+                    title="Remove this ingredient" aria-label="Remove this ingredient">✕</button>
+          </div>
+          {% if row.DELETE.errors %}<p class="field-error">{{ row.DELETE.errors.0 }}</p>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <p class="field-hint" id="ingredient-empty-hint">
+      No ingredients yet — use “Add ingredient”.
+    </p>
+
+    {# Blank row cloned by static/js/recipe_form.js. #}
+    <div class="row-template" id="ingredient-template" aria-hidden="true">
+      <div class="repeat-row ingredient-row" data-row>
+        {% for hidden in ingredient_formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+        <div class="field">{{ ingredient_formset.empty_form.name }}</div>
+        <div class="field">{{ ingredient_formset.empty_form.quantity }}</div>
+        <div class="field">{{ ingredient_formset.empty_form.unit }}</div>
+        <div class="remove-row">
+          <span class="visually-hidden">{{ ingredient_formset.empty_form.DELETE }}</span>
+          <button class="btn btn-sm btn-danger" type="button" data-remove-row
+                  title="Remove this ingredient" aria-label="Remove this ingredient">✕</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ---------------- Steps (JS-managed rows) ---------------- #}
+  <section class="card">
+    <div class="repeat-head">
+      <div class="form-section-title">
+        <h2>Steps</h2>
+        <span class="faint small">kept in the order shown</span>
+      </div>
+      <button class="btn btn-sm" type="button" data-add-row="steps">+ Add step</button>
+    </div>
+
+    {{ step_formset.management_form }}
+    {% if step_formset.non_form_errors %}
+      <div class="form-error">{{ step_formset.non_form_errors }}</div>
+    {% endif %}
+
+    <div class="repeat-group" id="step-rows" data-formset="steps">
+      {% for row in step_formset %}
+        <div class="repeat-row step-row" data-row>
+          {% for hidden in row.hidden_fields %}{{ hidden }}{% endfor %}
+          <span class="num" data-step-number>{{ forloop.counter }}</span>
+          <div class="field">
+            <label class="visually-hidden" for="{{ row.text.id_for_label }}">Step description</label>
+            {{ row.text }}
+            {% if row.text.errors %}<p class="field-error">{{ row.text.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="remove-row">
+            <span class="visually-hidden">{{ row.DELETE }}</span>
+            <button class="btn btn-sm btn-danger" type="button" data-remove-row
+                    title="Remove this step" aria-label="Remove this step">✕</button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <p class="field-hint" id="step-empty-hint">No steps yet — use “Add step”.</p>
+
+    <div class="row-template" id="step-template" aria-hidden="true">
+      <div class="repeat-row step-row" data-row>
+        {% for hidden in step_formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+        <span class="num" data-step-number></span>
+        <div class="field">{{ step_formset.empty_form.text }}</div>
+        <div class="remove-row">
+          <span class="visually-hidden">{{ step_formset.empty_form.DELETE }}</span>
+          <button class="btn btn-sm btn-danger" type="button" data-remove-row
+                  title="Remove this step" aria-label="Remove this step">✕</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="row" style="margin-top: 1rem;">
+    <button class="btn btn-primary" type="submit">
+      {% if mode == 'create' %}Save recipe{% else %}Save changes{% endif %}
+    </button>
+    <a class="btn btn-ghost"
+       href="{% if mode == 'edit' %}{% url 'recipes:recipe_detail' recipe.pk %}{% else %}{% url 'recipes:recipe_list' %}{% endif %}">
+      Cancel
+    </a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/recipe_form.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "encyclopedia/layout.html" %}
+
+{% block title %}New page &middot; Wiki{% endblock %}
+
+{% block content %}
+    <header class="page-head">
+        <h1>Create a new page</h1>
+        <p class="muted">The title becomes the URL, so pick something short and descriptive.</p>
+    </header>
+
+    {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form class="editor" action="{% url 'encyclopedia:new' %}" method="post">
+        {% csrf_token %}
+
+        <label for="title">Title</label>
+        <input id="title" type="text" name="title" value="{{ title_value }}"
+               placeholder="e.g. Alan Turing" autocomplete="off" required>
+
+        <label for="content">Markdown content</label>
+        <textarea id="content" name="content" rows="18"
+                  placeholder="# Alan Turing&#10;&#10;Write the entry in **Markdown**."
+        >{{ content_value }}</textarea>
+
+        <div class="actions">
+            <button type="submit">Save page</button>
+            <a class="button ghost" href="{% url 'encyclopedia:index' %}">Cancel</a>
+        </div>
+    </form>
+{% endblock %}

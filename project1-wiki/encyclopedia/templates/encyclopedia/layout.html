@@ -1,0 +1,51 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Wiki{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'encyclopedia/styles.css' %}">
+</head>
+<body>
+    <div class="layout">
+
+        <aside class="sidebar">
+            <a class="brand" href="{% url 'encyclopedia:index' %}">
+                <span class="brand-mark">W</span>
+                <span class="brand-text">Wiki<small>CS50W encyclopedia</small></span>
+            </a>
+
+            <nav class="nav" aria-label="Main navigation">
+                <a href="{% url 'encyclopedia:index' %}">All entries</a>
+                <a href="{% url 'encyclopedia:new' %}">Create new page</a>
+                <a href="{% url 'encyclopedia:random' %}">Random page</a>
+            </nav>
+
+            <form class="search" action="{% url 'encyclopedia:search' %}" method="get" role="search">
+                <label class="search-label" for="q">Search</label>
+                <div class="search-row">
+                    <input id="q" type="search" name="q" placeholder="Search entries&hellip;"
+                           value="{{ query|default:'' }}" autocomplete="off">
+                    <button type="submit">Go</button>
+                </div>
+            </form>
+
+            <div class="sidebar-entries">
+                <h2>Entries</h2>
+                <ul>
+                    {% for name in sidebar_entries %}
+                        <li><a href="{% url 'encyclopedia:entry' title=name %}">{{ name }}</a></li>
+                    {% empty %}
+                        <li class="muted">No entries yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </aside>
+
+        <main class="content">
+            {% block content %}{% endblock %}
+        </main>
+
+    </div>
+</body>
+</html>

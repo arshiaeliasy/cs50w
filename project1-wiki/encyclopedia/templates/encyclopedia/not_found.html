@@ -1,0 +1,16 @@
+{% extends "encyclopedia/layout.html" %}
+
+{% block title %}Page not found &middot; Wiki{% endblock %}
+
+{% block content %}
+    <header class="page-head">
+        <h1>Page not found</h1>
+        <p class="muted">There is no encyclopedia entry with that name.</p>
+    </header>
+
+    <p class="empty">
+        You can <a href="{% url 'encyclopedia:new' %}">create that page</a>,
+        <a href="{% url 'encyclopedia:index' %}">browse all entries</a>, or
+        <a href="{% url 'encyclopedia:random' %}">jump to a random entry</a>.
+    </p>
+{% endblock %}

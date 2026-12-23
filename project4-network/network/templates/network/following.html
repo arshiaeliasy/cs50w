@@ -1,0 +1,15 @@
+{% extends "network/layout.html" %}
+
+{% block title %}Following{% endblock %}
+
+{% block body %}
+  {% if following_count == 0 %}
+    <p class="notice">
+      You are not following anyone yet. Visit a
+      <a href="{% url 'network:index' %}">profile</a> and press “Follow” to fill
+      this feed.
+    </p>
+  {% endif %}
+
+  {% include "network/_feed.html" %}
+{% endblock %}

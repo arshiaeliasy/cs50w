@@ -1,0 +1,26 @@
+{% extends "encyclopedia/layout.html" %}
+
+{% block title %}Edit {{ title }} &middot; Wiki{% endblock %}
+
+{% block content %}
+    <header class="page-head">
+        <h1>Edit &ldquo;{{ title }}&rdquo;</h1>
+        <p class="muted">Saving replaces the whole entry and returns you to its page.</p>
+    </header>
+
+    {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form class="editor" action="{% url 'encyclopedia:edit' title=title %}" method="post">
+        {% csrf_token %}
+
+        <label for="content">Markdown content</label>
+        <textarea id="content" name="content" rows="20">{{ content_value }}</textarea>
+
+        <div class="actions">
+            <button type="submit">Save changes</button>
+            <a class="button ghost" href="{% url 'encyclopedia:entry' title=title %}">Cancel</a>
+        </div>
+    </form>
+{% endblock %}

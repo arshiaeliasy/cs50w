@@ -1,0 +1,157 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}{{ recipe.title }} · Recipe Box{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ recipe.title }}</h1>
+    {% if recipe.description %}
+      <p class="lede">{{ recipe.description }}</p>
+    {% endif %}
+  </div>
+  <div class="page-actions">
+    <button class="fav-btn" type="button" style="width: auto; padding: 0 .8rem; border-radius: 8px; gap: .4rem;"
+            data-favourite="{{ recipe.pk }}"
+            aria-pressed="{% if recipe.is_favourite %}true{% else %}false{% endif %}"
+            title="Toggle favourite">
+      <span aria-hidden="true">{% if recipe.is_favourite %}★{% else %}☆{% endif %}</span>
+      <span data-favourite-label>{% if recipe.is_favourite %}Favourited{% else %}Favourite{% endif %}</span>
+    </button>
+    <a class="btn" href="{% url 'recipes:recipe_edit' recipe.pk %}">Edit</a>
+    <form method="post" action="{% url 'recipes:recipe_delete' recipe.pk %}"
+          onsubmit="return confirm('Delete “{{ recipe.title|escapejs }}”? This cannot be undone.');">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="stack">
+    {% if recipe.image %}
+      <div class="hero-image">
+        <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+      </div>
+    {% endif %}
+
+    <section class="card">
+      <h2>Ingredients</h2>
+      {% if ingredients %}
+        <ul class="ingredient-list">
+          {% for ingredient in ingredients %}
+            <li>
+              <span>{{ ingredient.name }}</span>
+              <span class="qty">{{ ingredient.display_quantity }} {{ ingredient.unit }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="field-hint">
+          Quantities are per {{ recipe.servings }} serving{{ recipe.servings|pluralize }}.
+        </p>
+      {% else %}
+        <p class="muted small">No ingredients recorded for this recipe.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Method</h2>
+      {% if steps %}
+        <ol class="step-list">
+          {% for step in steps %}
+            <li>
+              <span class="num" aria-hidden="true">{{ forloop.counter }}</span>
+              <span>{{ step.text|linebreaksbr }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="muted small">No steps recorded for this recipe.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <h2>Details</h2>
+      <ul class="stat-row">
+        <li><strong>{{ recipe.prep_display }}</strong>Prep time</li>
+        <li><strong>{{ recipe.servings }}</strong>Serving{{ recipe.servings|pluralize }}</li>
+      </ul>
+      {% if tags %}
+        <div class="meta" style="margin-top: .8rem;">
+          {% for tag in tags %}
+            <a class="tag" href="{% url 'recipes:recipe_list' %}?q={{ tag.name|urlencode }}">{{ tag.name }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <p class="faint small" style="margin-top: .8rem;">
+        Updated {{ recipe.updated_at|date:"j M Y, H:i" }}
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Add to planner</h2>
+      <p class="small muted">
+        Assign this recipe to a day and meal slot. You can also drag meals between
+        slots on the <a href="{% url 'recipes:planner' %}">planner</a>.
+      </p>
+      <form data-plan-form data-plan-url="{% url 'recipes:api_plan_entry' %}">
+        {% csrf_token %}
+        <input type="hidden" name="recipe_id" value="{{ recipe.pk }}">
+        <div class="field">
+          <label for="plan-date">Date</label>
+          <input id="plan-date" type="date" name="date" required>
+        </div>
+        <div class="field">
+          <label for="plan-meal">Meal</label>
+          <select id="plan-meal" name="meal">
+            <option value="breakfast">Breakfast</option>
+            <option value="lunch">Lunch</option>
+            <option value="dinner" selected>Dinner</option>
+            <option value="snack">Snack</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="plan-servings">Servings to cook</label>
+          <input id="plan-servings" type="number" name="servings" min="1"
+                 value="{{ recipe.servings }}">
+        </div>
+        <button class="btn btn-primary btn-sm" type="submit">Add to plan</button>
+        <p class="field-hint" data-plan-feedback role="status" aria-live="polite"></p>
+      </form>
+
+      {% if plan_entries %}
+        <ul class="ingredient-list" style="margin-top: .6rem;">
+          {% for entry in plan_entries %}
+            <li>
+              <span class="small">{{ entry.date|date:"D j M" }} · {{ entry.get_meal_display }}</span>
+              <span class="small muted">serves {{ entry.servings }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+
+    {% if related %}
+      <section class="card">
+        <h2>Also with these tags</h2>
+        <ul class="ingredient-list">
+          {% for other in related %}
+            <li>
+              <a href="{% url 'recipes:recipe_detail' other.pk %}">{{ other.title }}</a>
+              <span class="small muted">{{ other.prep_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/favourites.js' %}" defer></script>
+  <script src="{% static 'js/recipe_plan_quickadd.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "auctions/layout.html" %}
+
+{% block title %}{{ category.name }} &mdash; Commerce{% endblock %}
+
+{% block body %}
+    <div class="page-head">
+        <h1>{{ category.name }}</h1>
+        <p class="subtle"><a href="{% url 'auctions:index' %}">&larr; All active listings</a></p>
+    </div>
+
+    <div class="grid">
+        {% for listing in listings %}
+            {% include "auctions/_listing_card.html" %}
+        {% empty %}
+            <p class="empty">No active listings in {{ category.name }}.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

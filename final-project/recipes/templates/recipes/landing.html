@@ -1,0 +1,46 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}Recipe Box + Meal Planner{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Plan the week. Shop once. Cook well.</h1>
+  <p class="lede">
+    Recipe Box keeps your recipes structured — real ingredient rows and ordered
+    steps, not a wall of text — then lets you drag them into a weekly planner and
+    turns the plan into an aggregated shopping list that you can tick off in the
+    shop.
+  </p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{% url 'recipes:register' %}">Create an account</a>
+    <a class="btn" href="{% url 'recipes:login' %}">Log in</a>
+  </div>
+</section>
+
+<section class="feature-grid">
+  <article class="feature">
+    <span class="icon" aria-hidden="true">📖</span>
+    <h3>Recipes you can actually reuse</h3>
+    <p class="muted">Ingredients are rows with a quantity and a unit; steps are
+      ordered. Build the form with JavaScript, no page reloads.</p>
+  </article>
+  <article class="feature">
+    <span class="icon" aria-hidden="true">🔎</span>
+    <h3>Live search</h3>
+    <p class="muted">Filter as you type across titles, tags and ingredient names.
+      Results come back as JSON and paginate in place.</p>
+  </article>
+  <article class="feature">
+    <span class="icon" aria-hidden="true">🗓️</span>
+    <h3>Drag-and-drop planner</h3>
+    <p class="muted">Seven days, four meal slots. Drag a meal to a new slot and
+      it saves immediately — or swap two meals by dropping one onto another.</p>
+  </article>
+  <article class="feature">
+    <span class="icon" aria-hidden="true">🛒</span>
+    <h3>Shopping list that adds up</h3>
+    <p class="muted">Two recipes needing flour merge into one line. Different
+      units stay separate. Ticks persist server-side.</p>
+  </article>
+</section>
+{% endblock %}

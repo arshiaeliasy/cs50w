@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Network{% endblock %} &middot; CS50 Network</title>
+  <link rel="stylesheet" href="{% static 'network/styles.css' %}">
+</head>
+<body>
+  {% comment %}
+    Renders the hidden csrf input and, as a side effect, makes Django send the
+    `csrftoken` cookie that `static/network/app.js` copies into the X-CSRFToken
+    header of every fetch() call.
+  {% endcomment %}
+  <div class="csrf-holder" hidden>{% csrf_token %}</div>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="{% url 'network:index' %}">
+        <span class="brand__mark">N</span>
+        <span class="brand__name">Network</span>
+      </a>
+
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav__link{% if active == 'all' %} is-active{% endif %}"
+           href="{% url 'network:index' %}">All Posts</a>
+
+        {% if user.is_authenticated %}
+          <a class="nav__link{% if active == 'following' %} is-active{% endif %}"
+             href="{% url 'network:following' %}">Following</a>
+          <a class="nav__link{% if active == 'new' %} is-active{% endif %}"
+             href="{% url 'network:index' %}#new-post-content">New Post</a>
+          <a class="nav__link{% if active == 'profile' %} is-active{% endif %}"
+             href="{% url 'network:profile' user.username %}">Profile</a>
+        {% endif %}
+      </nav>
+
+      <div class="topbar__account">
+        {% if user.is_authenticated %}
+          <span class="who">Signed in as <strong>@{{ user.username }}</strong></span>
+          <a class="btn btn--ghost btn--sm" href="{% url 'network:logout' %}">Log out</a>
+        {% else %}
+          <a class="btn btn--ghost btn--sm" href="{% url 'network:login' %}">Log in</a>
+          <a class="btn btn--primary btn--sm" href="{% url 'network:register' %}">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    {% block body %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>CS50W Project 4 &middot; Network &middot; built with Django &amp; vanilla JavaScript.</p>
+  </footer>
+
+  <script src="{% static 'network/app.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
